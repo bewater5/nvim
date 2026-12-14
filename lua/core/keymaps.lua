@@ -26,6 +26,22 @@ local M = {
   -- 粘贴不覆盖寄存器
   { "v", "p", '"_dP', { desc = "粘贴不覆盖寄存器", noremap = true } },
 
+  {
+    "n",
+    "yl",
+    function()
+      local path = vim.api.nvim_buf_get_name(0)
+      if path == "" or vim.bo.buftype ~= "" then
+        vim.notify("当前缓冲区没有可复制的文件位置", vim.log.levels.WARN)
+        return
+      end
+
+      local location = path .. ":" .. vim.fn.line(".")
+      vim.fn.setreg("+", location, "v")
+    end,
+    { desc = "复制当前文件路径和行号", noremap = true, silent = true },
+  },
+
   -- 禁用 Neovim 原生右键菜单，保留左键和滚轮
   { { "n", "i", "v", "o", "c", "t" }, "<RightMouse>", "<Nop>", { desc = "禁用鼠标右键", noremap = true, silent = true } },
   { { "n", "i", "v", "o", "c", "t" }, "<2-RightMouse>", "<Nop>", { desc = "禁用鼠标右键双击", noremap = true, silent = true } },

@@ -119,6 +119,7 @@ The plugin manager (lazy.nvim) will install all plugins automatically on first l
 | Key | Mode | Description |
 |-----|------|-------------|
 | `jk` | Insert | Exit insert mode |
+| `yl` | Normal | Copy the current file's absolute path and line number to the system clipboard (`path:line`) |
 | `<leader>w` / `<C-s>` | Normal | Save file |
 | `<leader>W` | Normal | Save all files |
 | `<leader>x` | Normal | Close current window |
