@@ -67,9 +67,19 @@ return {
           },
         },
       },
-      -- lazygit 面板边框色：默认取 MatchParen，但 ayu 的 MatchParen 无前景色，
+      -- lazygit：按 e 编辑文件时先隐藏浮窗终端，再 --remote 在当前窗口打开（避免 --remote-tab 新建 tab）；
+      -- 面板边框色：默认取 MatchParen，但 ayu 的 MatchParen 无前景色，
       -- 会回退到 lazygit 自带的亮色，这里显式指到主题蓝
       lazygit = {
+        config = {
+          os = {
+            editPreset = "",
+            editInTerminal = false,
+            edit = [[nvim --server "$NVIM" --remote-expr 'v:lua.snacks_lazygit_hide()' && nvim --server "$NVIM" --remote {{filename}}]],
+            editAtLine = [[nvim --server "$NVIM" --remote-expr 'v:lua.snacks_lazygit_hide()' && nvim --server "$NVIM" --remote {{filename}} && nvim --server "$NVIM" --remote-send ':{{line}}<CR>']],
+            openDirInEditor = [[nvim --server "$NVIM" --remote-expr 'v:lua.snacks_lazygit_hide()' && nvim --server "$NVIM" --remote {{dir}}]],
+          },
+        },
         theme = {
           activeBorderColor = { fg = "DiagnosticInfo", bold = true },
           searchingActiveBorderColor = { fg = "DiagnosticInfo", bold = true },
@@ -80,6 +90,16 @@ return {
         lazygit = { border = "rounded" },
       },
     })
+
+    -- LazyGit 按 e 编辑时先退出终端模式并隐藏浮窗，避免受 <C-\> 键位映射干扰或把文件开在浮窗里
+    _G.snacks_lazygit_hide = function()
+      vim.cmd.stopinsert()
+      for _, term in ipairs(require("snacks").terminal.list()) do
+        if term:win_valid() and vim.api.nvim_win_get_config(term.win).relative ~= "" then
+          term:hide()
+        end
+      end
+    end
 
     -- LazyGit 关闭后刷新 Git 状态
     vim.api.nvim_create_autocmd("TermClose", {
